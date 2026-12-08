@@ -1,0 +1,12 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${page.pages gt 1}">
+  <c:set var="pagerQueryPrefix" value=""/>
+  <c:if test="${not empty pagerQuery}"><c:set var="pagerQueryPrefix" value="${pagerQuery}&amp;"/></c:if>
+  <nav class="pager" aria-label="Pagination">
+    <span>Page <c:out value="${page.page}"/> of <c:out value="${page.pages}"/> · <c:out value="${page.total}"/> stories</span>
+    <div class="band-actions">
+      <c:if test="${page.hasPrev}"><a class="btn btn-sm" href="${ctx}${not empty pagerUrl ? pagerUrl : '/'}?${pagerQueryPrefix}page=${page.page - 1}<c:if test='${not empty q}'>&amp;q=${i:enc(q)}</c:if><c:if test='${not empty tag}'>&amp;tag=${i:enc(tag)}</c:if>">← Previous</a></c:if>
+      <c:if test="${page.hasNext}"><a class="btn btn-sm" href="${ctx}${not empty pagerUrl ? pagerUrl : '/'}?${pagerQueryPrefix}page=${page.page + 1}<c:if test='${not empty q}'>&amp;q=${i:enc(q)}</c:if><c:if test='${not empty tag}'>&amp;tag=${i:enc(tag)}</c:if>">Next →</a></c:if>
+    </div>
+  </nav>
+</c:if>

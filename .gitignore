@@ -1,0 +1,7 @@
+target/
+src/main/resources/db.properties
+.env
+.env.*
+*.log
+inkwell-uploads/
+uploads/

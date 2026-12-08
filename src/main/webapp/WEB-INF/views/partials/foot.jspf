@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+</main>
+<footer class="foot">
+  <div class="foot-grid">
+    <div><a class="brand" href="${ctx}/">✎ Inkwell</a><p>A quiet place for thoughtful writing and ideas worth sharing.</p></div>
+    <div><h4>DISCOVER</h4><nav><a href="${ctx}/">Latest stories</a><a href="${ctx}/?tag=writing">Writing</a></nav></div>
+    <div><h4>YOUR SPACE</h4><nav><c:choose><c:when test="${not empty sessionScope.user}"><a href="${ctx}/write">Write a story</a><a href="${ctx}/saved">Reading list</a></c:when><c:otherwise><a href="${ctx}/register">Create an account</a><a href="${ctx}/login">Sign in</a></c:otherwise></c:choose></nav></div>
+    <div><h4>ABOUT</h4><nav><a href="${ctx}/">Community</a><a href="${ctx}/register">Join the conversation</a></nav></div>
+  </div>
+  <div class="foot-bottom"><span>© Inkwell</span><span>Made for people who love to write.</span></div>
+</footer>
+<script src="${ctx}/static/js/app.js" defer></script>
+</body>
+</html>

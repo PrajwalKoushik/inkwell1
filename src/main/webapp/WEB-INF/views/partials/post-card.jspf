@@ -1,0 +1,24 @@
+<%@ page pageEncoding="UTF-8" %>
+<article class="card post-card">
+  <a class="cover-link" href="${ctx}/post?id=${post.id}" aria-label="Read ${i:h(post.title)}">
+    <c:choose><c:when test="${not empty post.coverUrl}"><img class="cover" src="<c:out value='${i:imageUrl(post.coverUrl, ctx)}'/>" alt=""></c:when>
+      <c:otherwise><c:out value="${i:cover(post.id, 'cover')}" escapeXml="false"/></c:otherwise></c:choose>
+  </a>
+  <div class="pc-main">
+    <div>
+      <div class="chips">
+        <c:forEach var="tagName" items="${post.tags}"><a class="badge" href="${ctx}/?tag=${i:enc(tagName)}">#<c:out value="${tagName}"/></a></c:forEach>
+        <c:if test="${not post.published}"><span class="badge badge-draft">Draft</span></c:if>
+      </div>
+      <h3><a href="${ctx}/post?id=${post.id}"><c:out value="${post.title}"/></a></h3>
+      <p class="pc-ex"><c:out value="${post.excerpt}"/></p>
+    </div>
+    <div class="meta">
+      <a class="who" href="${ctx}/profile?id=${post.authorId}"><c:out value="${post.authorName}"/></a>
+      <span><c:out value="${i:date(post.displayDate)}"/></span>
+      <span><c:out value="${post.readMins}"/> min read</span>
+      <span>♥ <c:out value="${post.likes}"/></span>
+      <c:if test="${post.published}"><span>◉ <c:out value="${post.views}"/></span></c:if>
+    </div>
+  </div>
+</article>
