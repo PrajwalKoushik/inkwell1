@@ -27,9 +27,9 @@ public final class DBConnection {
         try (InputStream in = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
             if (in != null) P.load(in);
         } catch (Exception ignored) { /* defaults below */ }
-        String driver = get("db.driver", "INKWELL_DB_DRIVER", "org.postgresql.Driver");
+        String driver = get("db.driver", "INKWELL_DB_DRIVER", "com.mysql.cj.jdbc.Driver");
         try { Class.forName(driver); } catch (ClassNotFoundException e) {
-            System.err.println("[Inkwell] JDBC driver not found: " + driver);
+            System.err.println("[Inkwell] JDBC driver not found: " + driver + ". Put mysql-connector-j in WEB-INF/lib.");
         }
     }
 
@@ -55,22 +55,9 @@ public final class DBConnection {
             }
             if (pool != null) return pool.getConnection();
         }
-        String url = get("db.url", "INKWELL_DB_URL", "");
-        String user = get("db.user", "INKWELL_DB_USER", "");
-        String pass = get("db.password", "INKWELL_DB_PASSWORD", "");
-
-        if (url.isEmpty()) {
-            String pgHost = System.getenv("PGHOST");
-            String pgDb = System.getenv("PGDATABASE");
-            if (pgHost != null && !pgHost.isEmpty() && pgDb != null && !pgDb.isEmpty()) {
-                url = "jdbc:postgresql://" + pgHost + "/" + pgDb + "?sslmode=require";
-                if (user.isEmpty()) user = System.getenv("PGUSER") != null ? System.getenv("PGUSER") : "postgres";
-                if (pass.isEmpty()) pass = System.getenv("PGPASSWORD") != null ? System.getenv("PGPASSWORD") : "";
-            } else {
-                url = "jdbc:postgresql://localhost:5432/inkwell_db";
-                if (user.isEmpty()) user = "postgres";
-            }
-        }
-        return DriverManager.getConnection(url, user, pass);
+        return DriverManager.getConnection(
+                get("db.url", "INKWELL_DB_URL", "jdbc:mysql://localhost:3306/inkwell_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8"),
+                get("db.user", "INKWELL_DB_USER", "root"),
+                get("db.password", "INKWELL_DB_PASSWORD", ""));
     }
 }
