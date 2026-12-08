@@ -77,6 +77,12 @@ INKWELL_UPLOAD_DIR=/data/inkwell-uploads
 
 Attach a persistent Railway volume to the Tomcat service at `/data`; without it, uploaded covers are lost when the service is replaced. Create the database tables by running `database/schema.sql` against the Railway MySQL service. Do not load `database/seed_demo.sql` on a public deployment because it creates a demo account with a known password. Promote an administrator directly in the database after registering the intended admin account.
 
+## Vercel container build
+
+Vercel can build `Dockerfile.vercel` as a custom container image. Configure `INKWELL_DB_URL`, `INKWELL_DB_USER`, and `INKWELL_DB_PASSWORD` with an external MySQL service before deploying; the PostgreSQL variables on an existing Vercel project are not compatible with this app.
+
+This deployment target is not production-ready without additional state management: Vercel containers are stateless and can scale across instances, while this app keeps servlet sessions in memory and cover uploads on the local filesystem. Login sessions can be lost across instances, and uploaded files are temporary. Use a shared session store and durable object storage, or deploy the existing Tomcat Docker service on a platform with persistent volumes.
+
 ## Features
 
 - Public paginated story feed with full-text/search fallback and topic filters.
