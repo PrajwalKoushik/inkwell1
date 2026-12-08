@@ -5,3 +5,5 @@ src/main/resources/db.properties
 *.log
 inkwell-uploads/
 uploads/
+.vercel
+.env*

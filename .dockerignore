@@ -1,0 +1,10 @@
+.git
+.vercel
+.env
+.env.*
+src/main/resources/db.properties
+target
+node_modules
+inkwell-uploads
+uploads
+*.log

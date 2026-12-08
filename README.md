@@ -62,6 +62,21 @@ Uploaded images are stored outside the WAR in `$CATALINA_BASE/inkwell-uploads` b
 
 The application is context-path aware, so it can also run under a different Tomcat context. Passwords are stored as PBKDF2-HMAC-SHA256 hashes; users are created with the `user` role. Promote the first admin directly in MySQL, or use the seeded `admin@demo.com` account for local testing.
 
+## Deploy to Railway
+
+The project includes a multi-stage Docker build for Tomcat 10.1 and Java 21. In Railway, create a project with a MySQL service and deploy this repository as a Docker service. The container deploys the WAR at the root URL and listens on Railway's `PORT`.
+
+Configure these variables on the Tomcat service, using Railway's reference syntax for the MySQL service (shown here as `MySQL`):
+
+```text
+INKWELL_DB_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useSSL=true&serverTimezone=UTC&characterEncoding=UTF-8
+INKWELL_DB_USER=${{MySQL.MYSQLUSER}}
+INKWELL_DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+INKWELL_UPLOAD_DIR=/data/inkwell-uploads
+```
+
+Attach a persistent Railway volume to the Tomcat service at `/data`; without it, uploaded covers are lost when the service is replaced. Create the database tables by running `database/schema.sql` against the Railway MySQL service. Do not load `database/seed_demo.sql` on a public deployment because it creates a demo account with a known password. Promote an administrator directly in the database after registering the intended admin account.
+
 ## Features
 
 - Public paginated story feed with full-text/search fallback and topic filters.
