@@ -34,7 +34,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
-@WebServlet(urlPatterns = {"/feed", "/post", "/login", "/register", "/logout", "/write",
+@WebServlet(urlPatterns = {"", "/feed", "/post", "/login", "/register", "/logout", "/write",
         "/edit", "/action", "/comment", "/follow", "/profile", "/saved", "/admin"})
 @MultipartConfig(fileSizeThreshold = 1024 * 1024, maxFileSize = 5L * 1024 * 1024, maxRequestSize = 6L * 1024 * 1024)
 public class InkwellServlet extends HttpServlet {
@@ -53,7 +53,7 @@ public class InkwellServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String path = req.getServletPath();
         switch (path) {
-            case "/", "/feed" -> showFeed(req, resp);
+            case "", "/", "/feed" -> showFeed(req, resp);
             case "/post" -> showPost(req, resp);
             case "/login" -> showAuth(req, resp, "login");
             case "/register" -> showAuth(req, resp, "register");

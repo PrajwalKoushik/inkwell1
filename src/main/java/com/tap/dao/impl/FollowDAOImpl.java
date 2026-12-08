@@ -13,7 +13,7 @@ public class FollowDAOImpl extends BaseDAO implements FollowDAO {
         if (followerId <= 0 || followedId <= 0 || followerId == followedId) {
             throw new IllegalArgumentException("You cannot follow that account.");
         }
-        String sql = "INSERT IGNORE INTO follows (follower_id, followed_id) VALUES (?, ?)";
+        String sql = "INSERT INTO follows (follower_id, followed_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
         try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, followerId);
             ps.setLong(2, followedId);

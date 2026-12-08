@@ -81,7 +81,7 @@ public class PostDAOImpl extends BaseDAO implements PostDAO {
                 // +java +hash*  => every word must match, the last one may be a word beginning
                 StringBuilder b = new StringBuilder();
                 for (int i = 0; i < words.size(); i++) b.append('+').append(words.get(i)).append(i == words.size() - 1 ? "*" : " ");
-                where.append(" AND MATCH(p.title, p.content) AGAINST (? IN BOOLEAN MODE)");
+                where.append(" AND to_tsvector('english', p.title || ' ' || p.content) @@ plainto_tsquery('english', ?)");
                 args.add(b.toString());
             } else {
                 for (String w : words) { where.append(" AND (p.title LIKE ? OR p.content LIKE ?)"); args.add("%" + w + "%"); args.add("%" + w + "%"); }
@@ -218,7 +218,7 @@ public class PostDAOImpl extends BaseDAO implements PostDAO {
     private static void replaceTags(Connection c, long postId, List<String> tags) throws SQLException {
         try (PreparedStatement del = c.prepareStatement("DELETE FROM post_tags WHERE post_id = ?")) { del.setLong(1, postId); del.executeUpdate(); }
         for (String t : tags) {
-            try (PreparedStatement ins = c.prepareStatement("INSERT IGNORE INTO tags (name) VALUES (?)")) { ins.setString(1, t); ins.executeUpdate(); }
+            try (PreparedStatement ins = c.prepareStatement("INSERT INTO tags (name) VALUES (?) ON CONFLICT (name) DO NOTHING")) { ins.setString(1, t); ins.executeUpdate(); }
             try (PreparedStatement link = c.prepareStatement("INSERT INTO post_tags (post_id, tag_id) SELECT ?, id FROM tags WHERE name = ?")) {
                 link.setLong(1, postId); link.setString(2, t); link.executeUpdate();
             }
