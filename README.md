@@ -13,14 +13,16 @@ A dynamic, server-rendered writing community: **Java 21**, **Jakarta Servlets 6*
 | Cover image uploads (JPEG, PNG, GIF; 5 MB maximum) | Ready |
 | Maven WAR build and Tomcat deployment | Ready |
 
-## Set up the database (works now)
+## Set up MySQL
 
 ```bash
-mysql -u root -p < database/schema.sql          # creates inkwell_db and the 7 tables
-mysql -u root -p inkwell_db < database/seed_demo.sql   # optional demo data (password: password123)
+mysql -u root -p < database/schema.sql
+mysql -u root -p inkwell_db < database/seed_demo.sql
 ```
 
-Check it:
+The schema command creates `inkwell_db` and its seven tables. Loading `seed_demo.sql` is optional and is for local testing only; it creates demo accounts with the known password `password123`. Never load demo data into a public or production database.
+
+Verify the database:
 
 ```sql
 USE inkwell_db;
@@ -28,27 +30,37 @@ SHOW TABLES;
 SELECT id, title, published, views FROM posts ORDER BY published_at DESC;
 ```
 
-Start over: `mysql -u root -p < database/reset.sql` then run `schema.sql` again.
+To reset the local database, run `mysql -u root -p < database/reset.sql`, then run `schema.sql` again.
 
 ## Tables
 
 `users` · `posts` (draft = `published 0`, FULLTEXT index on title+content) · `tags` · `post_tags` · `comments` (self-reference for replies) · `post_likes` · `bookmarks`.
 Foreign keys use `ON DELETE CASCADE`, so deleting a user, post or comment removes everything that depends on it.
 
-## Build and run
+## Configure, build, and run
 
 Requirements: JDK 21+, Maven 3.9+, MySQL 8+, and Tomcat 10.1.
 
-1. Create the database and (optionally) sample data using the SQL commands above.
-2. Set database connection settings. Environment variables override `src/main/resources/db.properties`:
+1. Create the MySQL database using the commands above. This application uses MySQL; PostgreSQL services such as Neon are not compatible with its JDBC driver and SQL.
+2. Configure the database connection. Environment variables override the classpath `db.properties` file:
 
    ```text
-   INKWELL_DB_URL=jdbc:mysql://localhost:3306/inkwell_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+   INKWELL_DB_URL=jdbc:mysql://127.0.0.1:3306/inkwell_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
    INKWELL_DB_USER=root
-   INKWELL_DB_PASSWORD=your-password
+   INKWELL_DB_PASSWORD=your-local-mysql-password
    ```
 
-   For local file-based configuration, copy `src/main/resources/db.properties.example` to `src/main/resources/db.properties` and set your password there. The local properties file is git-ignored.
+   The URL, username, and password must belong to a MySQL server and database that Tomcat can reach. For a one-session PowerShell setup, set these variables in the same window used to start Tomcat:
+
+   ```powershell
+   $env:INKWELL_DB_URL = 'jdbc:mysql://127.0.0.1:3306/inkwell_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8'
+   $env:INKWELL_DB_USER = 'root'
+   $env:INKWELL_DB_PASSWORD = 'your-local-mysql-password'
+   ```
+
+   Replace the password locally; do not commit real credentials. If Tomcat is launched by an IDE or service, configure these variables for that Tomcat process, not only in a separate terminal.
+
+   Alternatively, copy `src/main/resources/db.properties.example` to `src/main/resources/db.properties` and set the local values there. This file is git-ignored. Environment variables take precedence over its values.
 
 3. Build the deployable WAR:
 
@@ -56,7 +68,13 @@ Requirements: JDK 21+, Maven 3.9+, MySQL 8+, and Tomcat 10.1.
    mvn clean package
    ```
 
-4. Copy `target/inkwell.war` into Tomcat's `webapps` directory and start Tomcat. Open `http://localhost:8080/inkwell/`.
+4. Copy `target/inkwell.war` into Tomcat's `webapps` directory and start or restart Tomcat. With the filename `inkwell.war`, open `http://localhost:8080/inkwell/`. If deployed as `ROOT.war`, open `http://localhost:8080/`.
+
+After changing `src/main/resources/db.properties`, rebuild and redeploy the WAR; editing the source file does not update an already-deployed Tomcat application. After changing environment variables, restart Tomcat so the running process picks them up.
+
+### Database connection troubleshooting
+
+The generic error page can also be shown for a server error: `WEB-INF/web.xml` maps both HTTP 404 and 500 responses to the same JSP. If Explore, sign-in, or registration fails, check Tomcat's `localhost` log for the underlying exception. `Access denied` means the MySQL username/password or account host is wrong; `Unknown database` usually means the URL names a database that has not been created. Confirm the schema is loaded and that the configured credentials work from the machine running Tomcat.
 
 Uploaded images are stored outside the WAR in `$CATALINA_BASE/inkwell-uploads` by default. Set the `inkwell.upload.dir` Java system property or `INKWELL_UPLOAD_DIR` environment variable to use another persistent directory.
 
@@ -89,3 +107,7 @@ Expect `ALL DAO CHECKS PASSED`.
 ## Eclipse
 
 Import the folder as an existing Maven project. Configure a Tomcat 10.1 server runtime and deploy the `inkwell` WAR artifact. The Servlet API is supplied by Tomcat; Maven packages JSTL and the MySQL JDBC driver.
+
+## Vercel deployment status
+
+This checkout does not currently include `vercel.json` or `Dockerfile.vercel`, so it is not ready for Vercel container deployment until those files are added. A Vercel deployment token authenticates deployment operations; it is not a database credential. Configure `INKWELL_DB_URL`, `INKWELL_DB_USER`, and `INKWELL_DB_PASSWORD` with credentials for a reachable MySQL database. PostgreSQL/Neon credentials are not compatible.
